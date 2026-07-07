@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>உதவி | Udhavi - Humanitarian Aid Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700&family=Poppins:wght@300;400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Leaflet CSS for interactive map -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
+  <!-- Link to external CSS file -->
+  <link rel="stylesheet" href="{% static 'css/index.css' %}" />
+</head>
+
+<body>
+  <div id="floatIconLayer" class="float-icon-layer"></div>
+  <script>
+  (function () {
+    const layer = document.getElementById('floatIconLayer');
+    const icons = [
+      { cls: 'bi-basket3-fill', color: '#E67E22' },   // Food & Water
+      { cls: 'bi-droplet-fill', color: '#C0392B' },   // Blood
+      { cls: 'bi-capsule', color: '#2980B9' },        // Medicine
+      { cls: 'bi-house-heart-fill', color: '#8E44AD' }, // Shelter
+      { cls: 'bi-person-heart', color: '#16A085' },   // Elderly Care
+      { cls: 'bi-balloon-heart-fill', color: '#D35400' }, // Child Welfare
+      { cls: 'bi-water', color: '#2471A3' },          // Disaster Relief
+      { cls: 'bi-shield-fill-check', color: '#27AE60' } // Sanitation
+    ];
+
+    const count = window.innerWidth < 768 ? 10 : 18;
+
+    for (let i = 0; i < count; i++) {
+      const item = icons[i % icons.length];
+      const el = document.createElement('i');
+      el.className = 'bi ' + item.cls;
+      el.setAttribute('aria-hidden', 'true');
+
+      const left = Math.random() * 96 + 1;
+      const duration = (Math.random() * 10 + 14).toFixed(1);
+      const delay = (Math.random() * 14).toFixed(1) * -1;
+      const drift = Math.round(Math.random() * 60 - 30);
+      const size = Math.round(Math.random() * 10 + 16);
+
+      el.style.left = left + '%';
+      el.style.fontSize = size + 'px';
+      el.style.color = item.color;
+      el.style.setProperty('--drift', drift + 'px');
+      el.style.animationDuration = duration + 's';
+      el.style.animationDelay = delay + 's';
+
+      layer.appendChild(el);
+    }
+  })();
+</script>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">
+        <div class="logo-circle" id="logoContainer" style="position:relative;cursor:pointer;overflow:hidden;"
+          title="Click to upload logo">
+          <img id="uploadedLogo" src="{% static 'images/logo_for_udhavi.jpeg' %}" alt="Logo"
+            style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />
+          <span id="defaultLogo" style="display:none;">உ</span>
+        </div>
+        <input type="file" id="logoInput" accept="image/*" style="display:none;" />
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon" style="filter:invert(1);"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-center gap-1">
+          <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'ngo' %}">NGO Panel</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'volunteer' %}">Volunteer</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'donor' %}">Donor</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+          <li class="nav-item ms-2"><a class="nav-link btn-nav-login" href="{% url 'login' %}"><i
+                class="bi bi-person-circle me-1"></i>Login</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    
+    <div class="container position-relative z-0">
+      <div class="row align-items-start">
+        <div class="col-lg-6">
+          <div class="fade-up">
+            <span class="hero-badge"><i class="bi bi-heart-fill me-9"></i> Tamil Nadu's Humanitarian Network</span>
+            <!-- <h1>Connect.Care.Change Lives.</h1> -->
+            <h1 style="color: #F1948A; font-weight: 700; font-size: 48px;">Connect.Care.Change Lives.</h1>
+            <span class="hero-tamil">உதவுவதே உயர்ந்த தர்மம்</span>
+    
+            <div class="d-flex flex-wrap gap-">
+              <a href="{% url 'ngo' %}" class="btn-hero-primary"><i class="bi bi-building me-2"></i>Post a Request</a>
+              <a href="{% url 'volunteer' %}" class="btn-hero-outline"><i class="bi bi-people me-6"></i>Volunteer Now</a>
+            </div>
+          </div>
+          <div class="hero-stats fade-up delay-2">
+            <div><span class="hero-stat-num">1,240+</span><span class="hero-stat-lbl">Requests Fulfilled</span></div>
+            <div><span class="hero-stat-num">380+</span><span class="hero-stat-lbl">Active Volunteers</span></div>
+            <div><span class="hero-stat-num">95+</span><span class="hero-stat-lbl">NGO Partners</span></div>
+          </div>
+        </div>
+        <div class="col-lg-6 d-none d-lg-block fade-up delay-3">
+          <div class="map-preview">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="m-0"
+                style="color:rgba(255,255,255,0.6);font-size:12px;letter-spacing:1px;text-transform:uppercase;"><i
+                  class="bi bi-geo-alt-fill me-1" style="color:var(--primary);"></i>Live Requests Map — Chennai</h6>
+              <button id="mapFullscreenBtn" class="btn-map-fullscreen" title="Toggle Fullscreen">
+                <i class="bi bi-arrows-fullscreen"></i>
+              </button>
+            </div>
+            <div class="map-container-wrapper">
+              <div id="liveMap" style="height:100%;width:100%;"></div>
+              <div
+                style="position:absolute;bottom:12px;left:12px;display:flex;gap:12px;font-size:11px;z-index:1000;background:rgba(20,34,44,0.9);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(4px);">
+                <span><span class="legend-dot red"></span> Urgent</span>
+                <span><span class="legend-dot orange"></span> Pending</span>
+                <span><span class="legend-dot green"></span> Assigned</span>
+              </div>
+            </div>
+            <div class="row g-2 mt-2 kpis-row">
+              <div class="col-4">
+                <div style="background:rgba(192,57,43,0.2);border-radius:8px;padding:10px;text-align:center;">
+                  <div style="font-size:18px;font-weight:700;color:var(--accent);">14</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.5);">Urgent</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div style="background:rgba(243,156,18,0.15);border-radius:8px;padding:10px;text-align:center;">
+                  <div style="font-size:18px;font-weight:700;color:var(--accent);">38</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.5);">Pending</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div style="background:rgba(39,174,96,0.15);border-radius:8px;padding:10px;text-align:center;">
+                  <div style="font-size:18px;font-weight:700;color:#2ECC71;">62</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.5);">Assigned</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-bar">
+    <div class="marquee-inner">
+      <span>Food Aid</span><span>Blood Donation</span><span>Medicine Supply</span><span>Shelter
+        Support</span><span>Elderly Care</span><span>Disaster Relief</span><span>Child Welfare</span><span>Women
+        Safety</span>
+      <span>Food Aid</span><span>Blood Donation</span><span>Medicine Supply</span><span>Shelter
+        Support</span><span>Elderly Care</span><span>Disaster Relief</span><span>Child Welfare</span><span>Women
+        Safety</span>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="hiw-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-tag">How It Works</span>
+        <h2 class="section-title">Simple. <span>Smart. Impactful.</span></h2>
+        <p class="section-sub mx-auto">From posting a request to delivering aid — our AI-powered system ensures every
+          call for help gets answered fast.</p>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-icon orange"><i class="bi bi-megaphone-fill" style="color:#E67E22;"></i></div>
+            <h5>NGO Posts Request</h5>
+            <p>An NGO or admin posts a need — food, blood, medicine — with location, urgency level, and quantity
+              required.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-icon red"><i class="bi bi-cpu-fill" style="color:var(--primary);"></i></div>
+            <h5>AI Matches Resources</h5>
+            <p>Our AI engine instantly finds the nearest available volunteers and donors best suited to fulfil the
+              request.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-icon green"><i class="bi bi-person-check-fill" style="color:#27AE60;"></i></div>
+            <h5>Volunteer Accepts</h5>
+            <p>A nearby volunteer gets notified, accepts the task, and heads out. Live status updates keep everyone
+              informed.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-icon blue"><i class="bi bi-check-circle-fill" style="color:#2980B9;"></i></div>
+            <h5>Aid Delivered</h5>
+            <p>Task is marked complete. The donor and NGO receive confirmation. Analytics update on the dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLE CARDS -->
+  <section class="roles-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-tag">Join As</span>
+        <h2 class="section-title">Choose Your <span>Role</span></h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="role-card role-ngo">
+            <div class="bg"></div>
+            <div class="overlay"
+              style="background:linear-gradient(0deg,rgba(150,40,27,0.95) 0%,rgba(192,57,43,0.5) 100%);">
+              <span class="role-icon"><i class="bi bi-building-fill"></i></span>
+              <h4>NGO / Admin</h4>
+              <p>Post requests, manage operations, track fulfilment in real-time with powerful dashboards.</p>
+              <a href="{% url 'ngo' %}" class="btn-role">Enter Panel →</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="role-card role-vol">
+            <div class="bg"></div>
+            <div class="overlay"
+              style="background:linear-gradient(0deg,rgba(152,80,20,0.95) 0%,rgba(230,126,34,0.5) 100%);">
+              <span class="role-icon"><i class="bi bi-person-walking"></i></span>
+              <h4>Volunteer</h4>
+              <p>See requests on a live map, accept tasks, and make a difference in your community today.</p>
+              <a href="{% url 'volunteer' %}" class="btn-role">View Tasks →</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="role-card role-don">
+            <div class="bg"></div>
+            <div class="overlay"
+              style="background:linear-gradient(0deg,rgba(15,50,80,0.95) 0%,rgba(26,82,118,0.5) 100%);">
+              <span class="role-icon"><i class="bi bi-gift-fill"></i></span>
+              <h4>Donor</h4>
+              <p>Browse what's needed, contribute resources or funds, and track your impact in real time.</p>
+              <a href="{% url 'donor' %}" class="btn-role">Donate Now →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="row text-center">
+        <div class="col-6 col-md-3">
+          <div class="stat-box"><i class="bi bi-heart-pulse-fill icon"></i><span class="num">4,800+</span><span
+              class="lbl">Lives Impacted</span></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-box"><i class="bi bi-droplet-fill icon"></i><span class="num">620</span><span
+              class="lbl">Blood Units Arranged</span></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-box"><i class="bi bi-basket3-fill icon"></i><span class="num">12,300</span><span
+              class="lbl">Meals Delivered</span></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-box"><i class="bi bi-geo-alt-fill icon"></i><span class="num">38</span><span
+              class="lbl">Districts Covered</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUEST TYPES -->
+  <section class="req-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-tag">What We Support</span>
+        <h2 class="section-title">Types of <span>Aid Requests</span></h2>
+      </div>
+      <div class="row g-3 justify-content-center">
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">🍱</span>
+            <h6>Food & Water</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">🩸</span>
+            <h6>Blood</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">💊</span>
+            <h6>Medicine</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">🏠</span>
+            <h6>Shelter</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">👴</span>
+            <h6>Elderly Care</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">👶</span>
+            <h6>Child Welfare</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">🌊</span>
+            <h6>Disaster Relief</h6>
+          </div>
+        </div>
+        <div class="col-6 col-md-6 col-lg-3">
+          <div class="req-chip"><span class="ic">🧹</span>
+            <h6>Sanitation</h6>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- TESTIMONIALS -->
+<section class="testi-section">
+  <div class="container position-relative">
+    <div class="text-center mb-5">
+      <span class="section-tag">Voices</span>
+      <h2 class="section-title">Stories of <span>Change</span></h2>
+      <p class="section-sub mx-auto">Compassion in action — real stories from the people helping Tamil Nadu respond faster and stronger.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 testi-card">
+          <div class="card-body p-4">
+            <div class="testi-quote-mark"><i class="bi bi-quote"></i></div>
+            <p>"Within 30 minutes of posting, a volunteer arrived with exactly what we needed. This platform is a
+              miracle for our community."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">மு</div>
+              <div>
+                <div class="testi-name">Murugan Rajan</div>
+                <div class="testi-role">NGO Director, Chennai</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 testi-card">
+          <div class="card-body p-4">
+            <div class="testi-quote-mark"><i class="bi bi-quote"></i></div>
+            <p>"I donated blood and could track exactly where it went and who it helped. That transparency made me
+              donate again and again."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">ப</div>
+              <div>
+                <div class="testi-name">Padmavathi S.</div>
+                <div class="testi-role">Regular Donor, Coimbatore</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 testi-card">
+          <div class="card-body p-4">
+            <div class="testi-quote-mark"><i class="bi bi-quote"></i></div>
+            <p>"The map view is incredible — I can see real-time requests near me and respond instantly. Udhavi makes
+              volunteering so easy."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">அ</div>
+              <div>
+                <div class="testi-name">Aravind Kumar</div>
+                <div class="testi-role">Volunteer, Madurai</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <p class="cta-tamil">உதவுவோம் — வாழ்வோம்</p>
+      <h2>Be the Change Tamil Nadu Needs</h2>
+      <p>Every action counts. Join thousands of compassionate people already making a difference.</p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{% url 'login' %}" class="btn-cta-white"><i class="bi bi-person-plus-fill me-2"></i>Join Udhavi Today</a>
+        <a href="{% url 'dashboard' %}"
+          style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,0.4);padding:14px 40px;border-radius:30px;font-weight:700;font-size:1rem;text-decoration:none;display:inline-block;transition:all 0.3s;"
+          onmouseover="this.style.borderColor='#fff'" onmouseout="this.style.borderColor='rgba(255,255,255,0.4)'">View
+          Live Dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="footer-logo-circle">உ</div>
+          <p style="font-size:14px;line-height:1.8;max-width:280px;">உதவி (Udhavi) connects compassion with action
+            across Tamil Nadu — bridging NGOs, volunteers and donors through technology.</p>
+          <div class="mt-3">
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Visit our Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Visit our X page"><i class="bi bi-twitter-x"></i></a>
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Visit our Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Contact us on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6>Platform</h6>
+          <ul>
+            <li><a href="{% url 'ngo' %}">NGO Panel</a></li>
+            <li><a href="{% url 'volunteer' %}">Volunteer App</a></li>
+            <li><a href="{% url 'donor' %}">Donor Portal</a></li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6>Aid Types</h6>
+          <ul>
+            <li><a href="#">Food & Water</a></li>
+            <li><a href="#">Blood Bank</a></li>
+            <li><a href="#">Medicine</a></li>
+            <li><a href="#">Shelter</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6>Company</h6>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Our Impact</a></li>
+            <li><a href="#">Partners</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6>Legal</h6>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Use</a></li>
+            <li><a href="#">Data Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <hr class="footer-divider" />
+      <p class="footer-bottom">© 2025 உதவி Udhavi Platform. Built with ❤ for Tamil Nadu. | OTP-secured · AI-powered ·
+        Open for good.</p>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Leaflet Map centered on Chennai
+      const map = L.map('liveMap', {
+        center: [13.06, 80.23],
+        zoom: 11,
+        zoomControl: false,
+        attributionControl: false
+      });
+
+      // Dark Theme tiles from CartoDB
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19
+      }).addTo(map);
+
+      // Custom marker markers using Leaflet's divIcon with custom CSS pulsars
+      const createPulsingIcon = (colorClass) => {
+        return L.divIcon({
+          className: `map-marker-pulsar ${colorClass}`,
+          iconSize: [20, 20],
+          iconAnchor: [10, 10],
+          html: `<div class="pulsar-dot"></div><div class="pulsar-ripple"></div>`
+        });
+      };
+
+      // Mock markers representing live aid requests in Chennai
+      const mockRequests = [
+        { coords: [13.0405, 80.2337], type: 'red', text: 'Urgent: Food Needed at T. Nagar' },
+        { coords: [13.0850, 80.2101], type: 'orange', text: 'Pending: Medicine Request at Anna Nagar' },
+        { coords: [13.0292, 80.2703], type: 'green', text: 'Assigned: Water Supply at Mylapore' },
+        { coords: [13.1250, 80.2200], type: 'red', text: 'Urgent: Blood Needed at Perambur' },
+        { coords: [13.0600, 80.2500], type: 'green', text: 'Assigned: Shelter setup at Nungambakkam' }
+      ];
+
+      mockRequests.forEach(req => {
+        const marker = L.marker(req.coords, { icon: createPulsingIcon(req.type) }).addTo(map);
+
+        // Bind custom popup styled to look premium
+        marker.bindPopup(`<div class="map-popup-card ${req.type}"><strong>${req.text}</strong></div>`, {
+          closeButton: false,
+          offset: L.point(0, -5)
+        });
+
+        // Open popup on hover
+        marker.on('mouseover', function (e) {
+          this.openPopup();
+        });
+        marker.on('mouseout', function (e) {
+          this.closePopup();
+        });
+      });
+
+      // Toggle Fullscreen/Maximize Map
+      const mapFullscreenBtn = document.getElementById('mapFullscreenBtn');
+      const mapPreviewCard = document.querySelector('.map-preview');
+      const mapOriginalParent = mapPreviewCard.parentElement;
+      const mapOriginalPlaceholder = document.createComment("map-placeholder");
+      mapOriginalParent.insertBefore(mapOriginalPlaceholder, mapPreviewCard);
+
+      mapFullscreenBtn.addEventListener('click', () => {
+        const isMaximized = mapPreviewCard.classList.toggle('maximized');
+
+        if (isMaximized) {
+          document.body.appendChild(mapPreviewCard);
+          document.body.classList.add('map-maximized-active');
+        } else {
+          mapOriginalParent.insertBefore(mapPreviewCard, mapOriginalPlaceholder);
+          document.body.classList.remove('map-maximized-active');
+        }
+
+        // Update button icon and title
+        const icon = mapFullscreenBtn.querySelector('i');
+        if (isMaximized) {
+          icon.className = 'bi bi-fullscreen-exit';
+          mapFullscreenBtn.title = 'Minimize Map';
+        } else {
+          icon.className = 'bi bi-arrows-fullscreen';
+          mapFullscreenBtn.title = 'Maximize Map';
+        }
+
+        // Crucial: tell Leaflet the dimensions changed so it updates map layout
+        setTimeout(() => {
+          map.invalidateSize();
+        }, 350);
+      });
+    });
+  </script>
+
+  <script>
+    // Logo Upload Handler
+    const logoContainer = document.getElementById('logoContainer');
+    const logoInput = document.getElementById('logoInput');
+    const uploadedLogo = document.getElementById('uploadedLogo');
+    const defaultLogo = document.getElementById('defaultLogo');
+
+    // Load stored logo on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const storedLogo = localStorage.getItem('udhavi_logo');
+      if (storedLogo) {
+        uploadedLogo.src = storedLogo;
+        uploadedLogo.style.display = 'block';
+        defaultLogo.style.display = 'none';
+      }
+    });
+
+    // Trigger file input on logo click
+    logoContainer.addEventListener('click', (e) => {
+      e.preventDefault();
+      logoInput.click();
+    });
+
+    // Handle file selection
+    logoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const imageData = event.target.result;
+          // Store in localStorage
+          localStorage.setItem('udhavi_logo', imageData);
+          // Display the uploaded logo
+          uploadedLogo.src = imageData;
+          uploadedLogo.style.display = 'block';
+          defaultLogo.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        alert('Please select a valid image file');
+      }
+    });
+
+    // Optional: Add a way to reset logo (you can customize this)
+    function resetLogo() {
+      localStorage.removeItem('udhavi_logo');
+      uploadedLogo.style.display = 'none';
+      defaultLogo.style.display = 'block';
+      logoInput.value = '';
+    }
+  </script>
+</body>
+
+</html>
