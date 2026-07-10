@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | உதவி Udhavi</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Custom Style -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="dashboard-container">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <a href="{% url 'landing' %}" class="logo">
+        <div class="logo-circle">உ</div>
+        <span style="color:var(--secondary);">உதவி</span>
+      </a>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active"><i class="fa-solid fa-gauge"></i> <span>Admin Dashboard</span></a></li>
+      <li><a href="{% url 'landing' %}"><i class="fa-solid fa-house"></i> <span>View Home Page</span></a></li>
+      <li style="margin-top:auto;"><a href="{% url 'logout' %}" style="color:var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-title">Admin Dashboard</div>
+      <div class="user-info">
+        <span style="font-size:14px; color:var(--text-muted);">Hello, <strong>System Admin</strong></span>
+        <div class="user-avatar" style="background-color:var(--accent);">AD</div>
+      </div>
+    </header>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div style="background:#D1FAE5; color:#065F46; padding:16px; border-radius:var(--radius-md); margin-bottom:24px; font-weight:600;">
+          <i class="fa-solid fa-circle-check"></i> {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- METRICS STATS CARDS -->
+    <div class="kpi-container">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Users</div>
+          <div class="kpi-value">{{ total_users }}</div>
+        </div>
+        <div class="kpi-icon-wrapper"><i class="fa-solid fa-users"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Donors</div>
+          <div class="kpi-value">{{ total_donors }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(255, 111, 0, 0.1); color:var(--primary);"><i class="fa-solid fa-gift"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Volunteers</div>
+          <div class="kpi-value">{{ total_volunteers }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(16, 185, 129, 0.1); color:var(--success);"><i class="fa-solid fa-person-running"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">NGOs</div>
+          <div class="kpi-value">{{ total_ngos }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(59, 130, 246, 0.1); color:#3B82F6;"><i class="fa-solid fa-building-ngo"></i></div>
+      </div>
+    </div>
+    
+    <div class="kpi-container">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Donations</div>
+          <div class="kpi-value">{{ total_donations }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(239, 68, 68, 0.1); color:var(--danger);"><i class="fa-solid fa-hand-holding-heart"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Total Blood Units</div>
+          <div class="kpi-value">{{ total_blood_units }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(239, 68, 68, 0.1); color:var(--danger);"><i class="fa-solid fa-droplet"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Pending Requests</div>
+          <div class="kpi-value">{{ pending_requests }}</div>
+        </div>
+        <div class="kpi-icon-wrapper"><i class="fa-solid fa-hourglass-half"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Completed Requests</div>
+          <div class="kpi-value">{{ completed_requests }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(16, 185, 129, 0.1); color:var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3 style="font-weight:700; color:var(--accent); margin-bottom:15px;"><i class="fa-solid fa-chart-line" style="color:var(--primary);"></i> Monthly Donations Trend</h3>
+        <canvas id="monthlyChart" style="max-height:260px;"></canvas>
+      </div>
+      <div class="chart-card" style="display:flex; flex-direction:column;">
+        <h3 style="font-weight:700; color:var(--accent); margin-bottom:15px;"><i class="fa-solid fa-chart-pie" style="color:var(--primary);"></i> Users by Role</h3>
+        <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+          <canvas id="roleChart" style="max-height:180px; max-width:180px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:40px;">
+      <h3 style="font-weight:700; color:var(--accent); margin-bottom:15px;"><i class="fa-solid fa-chart-bar" style="color:var(--primary);"></i> Donation Categories</h3>
+      <canvas id="categoryChart" style="max-height:220px;"></canvas>
+    </div>
+
+    <!-- MANAGEMENT PANELS (TABS) -->
+    <div class="tab-container">
+      <div class="tab-btn active" onclick="switchTab('usersTab')">Users Registry</div>
+      <div class="tab-btn" onclick="switchTab('donationsTab')">Donations</div>
+      <div class="tab-btn" onclick="switchTab('activitiesTab')">Volunteer Activities</div>
+      <div class="tab-btn" onclick="switchTab('requestsTab')">NGO Requests</div>
+    </div>
+
+    <!-- USERS CRUD TAB -->
+    <div class="tab-content active" id="usersTab">
+      <div class="table-card" style="margin-top:0; padding:0; overflow:hidden;">
+        <div style="padding:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">Users Management</h3>
+            <p style="color:var(--text-muted); font-size:13px;">Add, edit, or remove registered users.</p>
+          </div>
+          <a href="{% url 'admin_user_create' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add New User</a>
+        </div>
+
+        <!-- SEARCH BAR -->
+        <div style="padding: 0 30px 20px;">
+          <form method="GET" class="search-box">
+            <input type="text" name="search" class="search-input" placeholder="Search by Mobile Number..." value="{{ search_query }}"/>
+            <button type="submit" class="btn btn-accent"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            {% if search_query %}
+              <a href="{% url 'admin_dashboard' %}" class="btn btn-outline"><i class="fa-solid fa-circle-xmark"></i> Clear</a>
+            {% endif %}
+          </form>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Mobile Number</th>
+                <th>Role</th>
+                <th>District</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td><strong>{{ u.username }}</strong></td>
+                  <td>{{ u.full_name }}</td>
+                  <td>{{ u.mobile_number }}</td>
+                  <td><span class="badge badge-{{ u.role }}">{{ u.role|upper }}</span></td>
+                  <td>📍 {{ u.district }}</td>
+                  <td>
+                    <div style="display:flex; gap:8px;">
+                      <a href="{% url 'admin_user_update' u.id %}" class="btn btn-outline btn-sm" style="padding:6px 12px;"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
+                      <a href="{% url 'admin_user_delete' u.id %}" onclick="return confirm('Are you sure you want to delete user {{ u.full_name }}?')" class="btn btn-danger btn-sm" style="padding:6px 12px; color:var(--secondary);"><i class="fa-solid fa-trash-can"></i> Delete</a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px;">No users found. Try searching or adding one.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DONATIONS TAB -->
+    <div class="tab-content" id="donationsTab">
+      <div class="table-card" style="margin-top:0; padding:0; overflow:hidden;">
+        <div style="padding:30px 30px 10px;">
+          <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">All Donations Log</h3>
+          <p style="color:var(--text-muted); font-size:13px;">View resource contributions across the entire network.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Donor</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in donations %}
+                <tr>
+                  <td><strong>{{ d.user.full_name }}</strong><div style="font-size:11px; color:var(--text-muted);">{{ d.user.mobile_number }}</div></td>
+                  <td><span class="badge badge-donor">{{ d.category|title }}</span></td>
+                  <td><strong>{{ d.quantity }}</strong> {{ d.unit }}</td>
+                  <td>{{ d.donation_date|date:"d-m-Y" }}</td>
+                  <td><span class="badge badge-completed">{{ d.status }}</span></td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No donations recorded in database.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOLUNTEER ACTIVITIES TAB -->
+    <div class="tab-content" id="activitiesTab">
+      <div class="table-card" style="margin-top:0; padding:0; overflow:hidden;">
+        <div style="padding:30px 30px 10px;">
+          <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">Volunteer Activities log</h3>
+          <p style="color:var(--text-muted); font-size:13px;">Audits and hour tracking for campaigns.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Volunteer</th>
+                <th>Activity Name</th>
+                <th>Hours Served</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in activities %}
+                <tr>
+                  <td><strong>{{ a.user.full_name }}</strong><div style="font-size:11px; color:var(--text-muted);">{{ a.user.mobile_number }}</div></td>
+                  <td><strong>{{ a.activity_name }}</strong><div style="font-size:11px; color:var(--text-muted);">{{ a.description|truncatewords:8 }}</div></td>
+                  <td><strong>{{ a.hours_served }}</strong> hrs</td>
+                  <td>{{ a.date|date:"d-m-Y" }}</td>
+                  <td><span class="badge badge-completed">{{ a.status }}</span></td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No activities recorded.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NGO REQUESTS TAB -->
+    <div class="tab-content" id="requestsTab">
+      <div class="table-card" style="margin-top:0; padding:0; overflow:hidden;">
+        <div style="padding:30px 30px 10px;">
+          <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">All NGO Support Requests</h3>
+          <p style="color:var(--text-muted); font-size:13px;">Manage demands posted by various NGOs.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>NGO</th>
+                <th>Request Title</th>
+                <th>Category</th>
+                <th>Quantity Required</th>
+                <th>Created</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in ngo_requests %}
+                <tr>
+                  <td><strong>{{ r.ngo.full_name }}</strong></td>
+                  <td><strong>{{ r.title }}</strong><div style="font-size:11px; color:var(--text-muted);">{{ r.description|truncatewords:8 }}</div></td>
+                  <td><span class="badge badge-ngo">{{ r.category|title }}</span></td>
+                  <td><strong>{{ r.quantity_needed }}</strong> units</td>
+                  <td>{{ r.date_created|date:"d-m-Y" }}</td>
+                  <td>
+                    {% if r.status == 'pending' %}
+                      <span class="badge badge-pending">Active</span>
+                    {% else %}
+                      <span class="badge badge-completed">Resolved</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px;">No NGO support requests registered.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // --- CHART JS GENERATORS ---
+  
+  // Users by Role Chart
+  const roleCtx = document.getElementById('roleChart').getContext('2d');
+  new Chart(roleCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ role_chart_labels|safe }},
+      datasets: [{
+        data: {{ role_chart_data|safe }},
+        backgroundColor: ['#FF6F00', '#10B981', '#DC2626'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  // Donation Categories Chart
+  const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+  new Chart(categoryCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ cat_chart_labels|safe }},
+      datasets: [{
+        label: 'Donation Counts',
+        data: {{ cat_chart_data|safe }},
+        backgroundColor: '#FF6F00',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Monthly Donations Chart
+  const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+  new Chart(monthlyCtx, {
+    type: 'line',
+    data: {
+      labels: {{ monthly_labels|safe }},
+      datasets: [{
+        label: 'Donations Trend',
+        data: {{ monthly_data|safe }},
+        borderColor: '#0A1931',
+        backgroundColor: 'rgba(10, 25, 49, 0.05)',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>

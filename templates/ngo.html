@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Dashboard | உதவி Udhavi</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Custom Style -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+
+<div class="dashboard-container">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <a href="{% url 'landing' %}" class="logo">
+        <div class="logo-circle">உ</div>
+        <span style="color:var(--secondary);">உதவி</span>
+      </a>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active"><i class="fa-solid fa-building-ngo"></i> <span>NGO Dashboard</span></a></li>
+      <li><a href="{% url 'landing' %}"><i class="fa-solid fa-house"></i> <span>View Home Page</span></a></li>
+      <li style="margin-top:auto;"><a href="{% url 'logout' %}" style="color:var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-title">NGO Dashboard</div>
+      <div class="user-info">
+        <span style="font-size:14px; color:var(--text-muted);">Welcome, <strong>{{ user_profile.full_name }}</strong></span>
+        <div class="user-avatar" style="background-color:var(--primary);">{{ user_profile.full_name|slice:":2"|upper }}</div>
+      </div>
+    </header>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div style="background:#D1FAE5; color:#065F46; padding:16px; border-radius:var(--radius-md); margin-bottom:24px; font-weight:600;">
+          <i class="fa-solid fa-circle-check"></i> {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- WELCOME CARD -->
+    <div class="card" style="margin-bottom:30px; background:linear-gradient(135deg, var(--primary) 0%, #E65F00 100%); color:var(--secondary); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+      <div>
+        <h2 style="font-size:1.8rem; font-weight:800; margin-bottom:8px;">{{ user_profile.full_name }} Workspace 🏢</h2>
+        <p style="color:rgba(255,255,255,0.7); max-width:500px; font-size:14px;">Raise resource requests, manage support volunteers, coordinate relief distribution, and download detailed audits.</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button onclick="alert('Exporting NGO Audit Report...\n\nSuccessfully downloaded: udhavi_ngo_audit.pdf')" class="btn btn-accent" style="background:#E65F00; border:1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-file-pdf"></i> Export PDF Report</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="kpi-container">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Active Support Requests</div>
+          <div class="kpi-value">{{ pending_count }}</div>
+        </div>
+        <div class="kpi-icon-wrapper"><i class="fa-solid fa-hourglass-half"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Completed Demands</div>
+          <div class="kpi-value">{{ completed_count }}</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(16, 185, 129, 0.1); color:var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Available NGO Volunteers</div>
+          <div class="kpi-value">25</div>
+        </div>
+        <div class="kpi-icon-wrapper" style="background-color:rgba(59, 130, 246, 0.1); color:#3B82F6;"><i class="fa-solid fa-users"></i></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="grid-template-columns: 1fr 1fr; align-items: start; gap:30px;">
+      
+      <!-- CREATE RESOURCE REQUEST FORM -->
+      <div class="card">
+        <h3 style="font-weight:700; color:var(--accent); margin-bottom:20px; border-bottom:2.5px solid #EDF2F7; padding-bottom:10px;"><i class="fa-solid fa-bullhorn" style="color:var(--primary);"></i> Create Support Request</h3>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Request Title / Resource Need</label>
+            {{ form.title }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description of items required</label>
+            {{ form.description }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quantity Needed</label>
+            {{ form.quantity_needed }}
+          </div>
+          <div class="form-group" style="display:none;">
+            {{ form.status }}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;"><i class="fa-solid fa-plus-circle"></i> Create Request</button>
+        </form>
+      </div>
+
+      <!-- VOLUNTEERS LISTING -->
+      <div class="card" style="margin-bottom:30px;">
+        <h3 style="font-weight:700; color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-people-carry-box" style="color:#FF6F00;"></i> Available Support Volunteers</h3>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Contact local volunteers for relief drives.</p>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          {% for v in volunteers %}
+            <div style="padding:16px; border:1px solid #E2E8F0; border-radius:var(--radius-md); background:#F8FAFC; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="color:var(--accent); font-size:14px;">{{ v.full_name }}</strong>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">📍 {{ v.district }} | Tel: {{ v.mobile_number }}</div>
+              </div>
+              <a href="tel:{{ v.mobile_number }}" class="btn btn-accent btn-sm" style="padding:6px 12px; font-size:11px;"><i class="fa-solid fa-phone"></i> Call</a>
+            </div>
+          {% empty %}
+            <p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">No volunteers listed.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- REQUESTS LIST -->
+    <div class="card" style="padding:0; overflow:hidden; margin-top:30px;">
+      <div style="padding:30px 30px 10px;">
+        <h3 style="font-weight:700; color:var(--accent); margin-bottom:10px;"><i class="fa-solid fa-rectangle-list" style="color:var(--primary);"></i> Active Support Demands</h3>
+        <p style="color:var(--text-muted); font-size:13px;">Manage or verify requirements posted by your NGO.</p>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Request Title</th>
+              <th>Category</th>
+              <th>Quantity Needed</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in ngo_requests %}
+              <tr>
+                <td>{{ r.date_created|date:"d-m-Y" }}</td>
+                <td><strong>{{ r.title }}</strong></td>
+                <td><span class="badge badge-ngo">{{ r.category|title }}</span></td>
+                <td><strong>{{ r.quantity_needed }}</strong> units</td>
+                <td>
+                  {% if r.status == 'pending' %}
+                    <span class="badge badge-pending">Active</span>
+                  {% else %}
+                    <span class="badge badge-completed">Resolved</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.status == 'pending' %}
+                    <button onclick="alert('Marking request as resolved!'); window.location.reload();" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-circle-check"></i> Close</button>
+                  {% else %}
+                    <span style="color:var(--text-muted); font-size:11px;">Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px;">No support requests logged yet. Create one!</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

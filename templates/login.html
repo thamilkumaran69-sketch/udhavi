@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | உதவி Udhavi</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Custom Style -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <style>
+    body {
+      background: linear-gradient(135deg, var(--accent) 0%, #15305B 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .login-container {
+      width: 100%;
+      max-width: 460px;
+    }
+    
+    .login-card {
+      background-color: var(--secondary);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .logo-area {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .logo-area .logo-circle {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      font-size: 26px;
+    }
+    
+    .logo-area h1 {
+      font-family: var(--font-tamil);
+      color: var(--primary);
+      font-size: 28px;
+      font-weight: 800;
+    }
+    
+    .logo-area p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    
+    .step {
+      display: none;
+    }
+    
+    .step.active {
+      display: block;
+    }
+    
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .role-btn {
+      padding: 12px 6px;
+      border-radius: var(--radius-md);
+      border: 2px solid #E2E8F0;
+      background: var(--secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition);
+    }
+    
+    .role-btn:hover, .role-btn.selected {
+      border-color: var(--primary);
+      background-color: rgba(255, 111, 0, 0.08);
+      color: var(--primary);
+    }
+    
+    .role-btn i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    
+    .role-btn span {
+      font-size: 11px;
+      font-weight: 700;
+    }
+    
+    .divider {
+      text-align: center;
+      margin: 20px 0;
+      position: relative;
+    }
+    
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #E2E8F0;
+    }
+    
+    .divider span {
+      background: var(--secondary);
+      padding: 0 12px;
+      position: relative;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .otp-input {
+      width: 100%;
+      height: 50px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      border: 2px solid #E2E8F0;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: var(--transition);
+    }
+    
+    .otp-input:focus {
+      border-color: var(--primary);
+    }
+    
+    .success-icon {
+      width: 70px;
+      height: 70px;
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-container">
+  <div class="logo-area">
+    <div class="logo-circle">உ</div>
+    <h1>உதவி</h1>
+    <p>Humanitarian aid & coordination</p>
+  </div>
+
+  <div class="login-card">
+    
+    <!-- STEP 1: MOBILE & ROLE -->
+    <div class="step active" id="step1">
+      <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">Welcome Back</h3>
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:24px;">Please choose your role and enter mobile number.</p>
+      
+      <div class="form-group">
+        <label class="form-label">I am a...</label>
+        <div class="role-selector">
+          <button class="role-btn selected" onclick="selectRole(this, 'ngo')"><i class="fa-solid fa-building-ngo"></i><span>NGO</span></button>
+          <button class="role-btn" onclick="selectRole(this, 'volunteer')"><i class="fa-solid fa-person-walking"></i><span>Volunteer</span></button>
+          <button class="role-btn" onclick="selectRole(this, 'donor')"><i class="fa-solid fa-gift"></i><span>Donor</span></button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <div style="display:flex; gap:10px;">
+          <span style="background:#F1F5F9; border:1.5px solid #E2E8F0; padding:12px; border-radius:var(--radius-md); font-weight:600; font-size:14px;">🇮🇳 +91</span>
+          <input type="tel" class="form-control" placeholder="9XXXXXXXXX" id="phone" maxlength="10"/>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="sendOTP()"><i class="fa-solid fa-paper-plane"></i> Send OTP</button>
+
+      <div class="divider"><span>OR ADMIN LOGIN</span></div>
+      
+      <div class="form-group">
+        <label class="form-label">Admin Username</label>
+        <input type="text" class="form-control" placeholder="Admin" id="adminUsername"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Password</label>
+        <input type="password" class="form-control" placeholder="••••••••" id="adminPassword"/>
+      </div>
+      <button class="btn btn-accent" style="width:100%; margin-top:10px;" onclick="loginAdmin()"><i class="fa-solid fa-shield-halved"></i> Login as Admin</button>
+
+      <p style="text-align:center; font-size:12px; margin-top:24px; color:var(--text-muted);">
+        New to Udhavi? <a href="#" style="color:var(--primary); font-weight:700;" onclick="showStep('step3')">Create Account</a>
+      </p>
+    </div>
+
+    <!-- STEP 2: OTP VERIFY -->
+    <div class="step" id="step2">
+      <button onclick="showStep('step1')" style="background:none; border:none; color:var(--text-muted); font-size:13px; font-weight:600; cursor:pointer; margin-bottom:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">Verify Mobile</h3>
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:24px;" id="otpSub">OTP sent to +91 XXXXXXXXXX</p>
+
+      <div class="otp-grid">
+        <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this, 0)"/>
+        <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this, 1)"/>
+        <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this, 2)"/>
+        <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this, 3)"/>
+        <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this, 4)"/>
+        <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this, 5)"/>
+      </div>
+
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:24px;">For Demo: Enter any 6 digits.</p>
+      
+      <button class="btn btn-primary" style="width:100%;" onclick="verifyOTP()"><i class="fa-solid fa-check-circle"></i> Verify & Continue</button>
+    </div>
+
+    <!-- STEP 3: REGISTRATION -->
+    <div class="step" id="step3">
+      <button onclick="showStep('step1')" style="background:none; border:none; color:var(--text-muted); font-size:13px; font-weight:600; cursor:pointer; margin-bottom:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      <h3 style="font-weight:700; color:var(--accent); margin-bottom:4px;">Join Udhavi</h3>
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:24px;">Create your profile and start making a difference.</p>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-control" placeholder="Your name" id="regName"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">I am registering as a...</label>
+        <div class="role-selector">
+          <button class="role-btn selected" onclick="selectRegRole(this, 'ngo')"><i class="fa-solid fa-building-ngo"></i><span>NGO</span></button>
+          <button class="role-btn" onclick="selectRegRole(this, 'volunteer')"><i class="fa-solid fa-person-walking"></i><span>Volunteer</span></button>
+          <button class="role-btn" onclick="selectRegRole(this, 'donor')"><i class="fa-solid fa-gift"></i><span>Donor</span></button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <div style="display:flex; gap:10px;">
+          <span style="background:#F1F5F9; border:1.5px solid #E2E8F0; padding:12px; border-radius:var(--radius-md); font-weight:600; font-size:14px;">🇮🇳 +91</span>
+          <input type="tel" class="form-control" placeholder="9XXXXXXXXX" id="regPhone" maxlength="10"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address (Optional)</label>
+        <input type="email" class="form-control" placeholder="your@email.com" id="regEmail"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">District</label>
+        <input type="text" class="form-control" placeholder="e.g., Chennai" id="regDistrict"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <textarea class="form-control" placeholder="Your full address..." rows="2" id="regAddress"></textarea>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="createAccount()"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+    </div>
+
+    <!-- STEP 4: SUCCESS REDIRECT -->
+    <div class="step" id="step4">
+      <div style="text-align:center; padding:20px 0;">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h3 style="font-weight:800; color:var(--accent); margin-bottom:8px;">Authentication Successful</h3>
+        <p style="color:var(--text-muted); font-size:14px; margin-bottom:30px;">Directing you to your workspace dashboard...</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let selectedRole = 'ngo';
+  let selectedRegRole = 'ngo';
+  let userPhone = '';
+
+  function selectRole(el, role) {
+    document.querySelectorAll('#step1 .role-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedRole = role;
+  }
+
+  function selectRegRole(el, role) {
+    document.querySelectorAll('#step3 .role-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedRegRole = role;
+  }
+
+  function showStep(id) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function otpNext(el, idx) {
+    if(el.value.length === 1 && el.value.match(/[0-9]/)) {
+      const inputs = document.querySelectorAll('#step2 .otp-input');
+      if(idx < 5) inputs[idx + 1].focus();
+    } else if(el.value && !el.value.match(/[0-9]/)) {
+      el.value = '';
+    }
+  }
+
+  function sendOTP() {
+    const phone = document.getElementById('phone').value;
+    if(phone.length < 10) {
+      alert('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    
+    fetch('/api/send-otp/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone_number: phone, role: selectedRole })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.success) {
+        userPhone = phone;
+        document.getElementById('otpSub').textContent = 'OTP sent to +91 ' + phone;
+        alert('OTP code sent successfully!\n\nFor Demo: Use any 6 digits.');
+        showStep('step2');
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Network error. Please try again.');
+    });
+  }
+
+  function verifyOTP() {
+    const inputs = document.querySelectorAll('#step2 .otp-input');
+    const otp = [...inputs].map(i => i.value).join('');
+    
+    if(otp.length < 6) {
+      alert('Please enter all 6 digits.');
+      return;
+    }
+    
+    fetch('/api/verify-otp/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone_number: userPhone, otp: otp })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.success) {
+        showStep('step4');
+        setTimeout(() => {
+          if(data.role === 'ngo') window.location.href = '/ngo-dashboard/';
+          else if(data.role === 'volunteer') window.location.href = '/volunteer-dashboard/';
+          else if(data.role === 'donor') window.location.href = '/donor-dashboard/';
+        }, 1500);
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Error verifying OTP.');
+    });
+  }
+
+  function loginAdmin() {
+    const user = document.getElementById('adminUsername').value;
+    const pass = document.getElementById('adminPassword').value;
+    
+    if(!user || !pass) {
+      alert('Username and Password are required.');
+      return;
+    }
+    
+    fetch('/api/admin-login/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, password: pass })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.success) {
+        showStep('step4');
+        setTimeout(() => {
+          window.location.href = '/admin-dashboard/';
+        }, 1500);
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Error during Admin authentication.');
+    });
+  }
+
+  function createAccount() {
+    const name = document.getElementById('regName').value;
+    const phone = document.getElementById('regPhone').value;
+    const email = document.getElementById('regEmail').value;
+    const district = document.getElementById('regDistrict').value;
+    const address = document.getElementById('regAddress').value;
+
+    if(!name || name.length < 3) {
+      alert('Please enter a valid name.');
+      return;
+    }
+    if(phone.length < 10) {
+      alert('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if(!district || !address) {
+      alert('District and Address details are required.');
+      return;
+    }
+
+    fetch('/api/signup/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        phone_number: phone,
+        email: email,
+        district: district,
+        address: address,
+        role: selectedRegRole
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.success) {
+        userPhone = phone;
+        document.getElementById('otpSub').textContent = 'OTP sent to +91 ' + phone;
+        alert('Verification OTP sent to +91' + phone + '\n\nFor Demo: Use any 6 digits.');
+        showStep('step2');
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Registration failed. Please try again.');
+    });
+  }
+</script>
+
+</body>
+</html>

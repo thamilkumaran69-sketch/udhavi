@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} | உதவி Udhavi</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Custom Style -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body style="background-color: var(--bg-light); padding: 40px 20px;">
+
+  <div class="form-card card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:2.5px solid #EDF2F7; padding-bottom:12px;">
+      <h2 style="font-weight:800; color:var(--accent);"><i class="fa-solid fa-user-gear" style="color:var(--primary);"></i> {{ title }}</h2>
+      <a href="{% url 'admin_dashboard' %}" style="font-size:13px; color:var(--text-muted); font-weight:600;"><i class="fa-solid fa-arrow-left-long"></i> Back to Panel</a>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+        <div style="background:#FEE2E2; color:#B91C1C; padding:12px; border-radius:var(--radius-md); margin-bottom:20px; font-size:13px;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label">Username (Mobile Number or Unique Handle)</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.username.errors }}</div>{% endif %}
+      </div>
+
+      <div class="grid grid-2" style="gap:16px;">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.first_name.errors }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.last_name.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address (Optional)</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.email.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        {{ form.mobile_number }}
+        {% if form.mobile_number.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.mobile_number.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">District</label>
+        {{ form.district }}
+        {% if form.district.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.district.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Address</label>
+        {{ form.address }}
+        {% if form.address.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.address.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Role Classification</label>
+        {{ form.role }}
+        {% if form.role.errors %}<div style="color:var(--danger); font-size:12px; margin-top:4px;">{{ form.role.errors }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:20px;">
+        <i class="fa-solid fa-save"></i> Save Changes
+      </button>
+    </form>
+  </div>
+
+</body>
+</html>

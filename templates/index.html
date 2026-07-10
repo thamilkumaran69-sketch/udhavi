@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>உதவி | Udhavi - Humanitarian Platform</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Custom Style -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="{% url 'landing' %}" class="logo">
+        <div class="logo-circle">உ</div>
+        <span>உதவி</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{% url 'landing' %}" class="active">Home</a></li>
+        <li><a href="{% url 'ngo_dashboard' %}">NGO Panel</a></li>
+        <li><a href="{% url 'volunteer_dashboard' %}">Volunteer</a></li>
+        <li><a href="{% url 'donor_dashboard' %}">Donor</a></li>
+        <li><a href="{% url 'admin_dashboard' %}">Admin</a></li>
+        <li><a href="{% url 'login' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-circle"></i> Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-badge"><i class="fa-solid fa-heart"></i> Tamil Nadu's Humanitarian Network</span>
+      <h1>Connect. Care. Change Lives.</h1>
+      <p>Udhavi is a secure digital platform bridging the gap between generous donors, passionate volunteers, and NGOs in Tamil Nadu.</p>
+      <div class="hero-actions">
+        <a href="{% url 'login' %}" class="btn btn-primary"><i class="fa-solid fa-hand-holding-heart"></i> Donate Now</a>
+        <a href="{% url 'login' %}" class="btn btn-outline"><i class="fa-solid fa-users"></i> Join as Volunteer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section style="padding: 80px 0;">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 50px;">
+        <h2 style="font-size: 2.2rem; color: var(--accent); font-weight: 800;">Our Core Pillars</h2>
+        <p style="color: var(--text-muted); max-width: 500px; margin: 10px auto 0;">Connecting resources, hearts, and initiatives seamlessly.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-icon"><i class="fa-solid fa-gift"></i></div>
+          <h3 style="margin-bottom: 12px; font-weight: 700; color: var(--accent);">Direct Donors</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">Donate blood units, food packs, clothes, or critical medicine to needy organizations instantly.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><i class="fa-solid fa-person-walking"></i></div>
+          <h3 style="margin-bottom: 12px; font-weight: 700; color: var(--accent);">Active Volunteers</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">Sign up for blood camps, food drives, and awareness campaigns. Log your service hours easily.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><i class="fa-solid fa-building-ngo"></i></div>
+          <h3 style="margin-bottom: 12px; font-weight: 700; color: var(--accent);">Verified NGOs</h3>
+          <p style="color: var(--text-muted); font-size: 14px;">Post requirements, manage donor interactions, coordinate volunteer efforts, and pull metrics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATISTICS -->
+  <section style="background-color: var(--accent); color: var(--secondary); padding: 80px 0; position: relative;">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 50px;">
+        <h2 style="font-size: 2.2rem; color: var(--primary); font-weight: 800;">Udhavi in Numbers</h2>
+        <p style="color: rgba(255, 255, 255, 0.6); max-width: 500px; margin: 10px auto 0;">Real-time humanitarian metrics driven by the community.</p>
+      </div>
+      <div class="grid grid-3" style="text-align: center;">
+        <div style="background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: var(--radius-lg);">
+          <div style="font-size: 3rem; font-weight: 800; color: var(--primary);">{{ total_users }}</div>
+          <div style="font-size: 14px; color: rgba(255, 255, 255, 0.7); margin-top: 10px; font-weight: 600; text-transform: uppercase;">Total Users Registered</div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: var(--radius-lg);">
+          <div style="font-size: 3rem; font-weight: 800; color: var(--primary);">{{ total_donations }}</div>
+          <div style="font-size: 14px; color: rgba(255, 255, 255, 0.7); margin-top: 10px; font-weight: 600; text-transform: uppercase;">Donations Completed</div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: var(--radius-lg);">
+          <div style="font-size: 3rem; font-weight: 800; color: var(--primary);">{{ total_volunteers }}</div>
+          <div style="font-size: 14px; color: rgba(255, 255, 255, 0.7); margin-top: 10px; font-weight: 600; text-transform: uppercase;">Active Volunteers</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section style="padding: 80px 0;">
+    <div class="container grid grid-2" style="align-items: center;">
+      <div>
+        <h2 style="font-size: 2.2rem; color: var(--accent); font-weight: 800; margin-bottom: 20px;">Bridging the Gap for Humanitarian Aid</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Udhavi was conceived during a disaster relief drive in Chennai. We realized that while resources exist, routing them to the right spot quickly is highly unorganized.</p>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">Our platform is a zero-fee, fully transparent community bridge. All operations are backed by verified local NGOs, ensuring every food package, blood unit, and hour served hits its exact destination.</p>
+        <a href="{% url 'login' %}" class="btn btn-accent"><i class="fa-solid fa-arrow-right-to-bracket"></i> Get Started Today</a>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <!-- Orange accent card pattern -->
+        <div style="width:100%; max-width:400px; height:320px; background:linear-gradient(135deg, var(--primary) 0%, #D35400 100%); border-radius:var(--radius-lg); padding:40px; display:flex; flex-direction:column; justify-content:space-between; color:var(--secondary); box-shadow:var(--shadow-lg);">
+          <div style="font-size:4rem;"><i class="fa-solid fa-quote-left"></i></div>
+          <p style="font-size:1.2rem; font-weight:500; line-height:1.4;">"The best way to find yourself is to lose yourself in the service of others."</p>
+          <div style="font-weight:700; text-align:right;">- Mahatma Gandhi</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section style="background-color: #F1F5F9; padding: 80px 0;">
+    <div class="container" style="max-width: 600px;">
+      <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="font-size: 2.2rem; color: var(--accent); font-weight: 800;">Get in Touch</h2>
+        <p style="color: var(--text-muted);">Have questions or feedback? Drop us a message.</p>
+      </div>
+      <div class="card" style="padding: 40px;">
+        <form onsubmit="event.preventDefault(); alert('Message sent successfully! Thank you for reaching out.'); this.reset();">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" placeholder="Your name" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" placeholder="Your email (optional)"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" placeholder="Your message..." rows="4" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background-color: var(--accent); color: rgba(255, 255, 255, 0.6); padding: 40px 0; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+    <div class="container">
+      <div class="logo" style="justify-content: center; margin-bottom: 20px;">
+        <div class="logo-circle">உ</div>
+        <span style="color: var(--secondary);">உதவி | Udhavi</span>
+      </div>
+      <p style="font-size: 13px;">&copy; 2026 Udhavi Platform. Built with Django & Vanilla CSS.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
